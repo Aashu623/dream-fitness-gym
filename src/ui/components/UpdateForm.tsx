@@ -23,10 +23,6 @@ const memberSchema = z.object({
     .min(10, "Phone number must be at least 10 digits")
     .max(15, "Phone number must not exceed 15 digits"),
   address: z.string().optional(),
-  emergencyContact: z
-    .string()
-    .min(10, "Emergency contact must be at least 10 digits")
-    .optional(),
   duration: z.number().min(1, "Duration is required"),
   paymentMode: z.enum(["upi", "cash"]),
   utr: z.string().optional(),
