@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useUpdateMemberPlanMutation, useGetMemberByIdQuery } from "@/redux/slice/membersApiSlice";
 import { useParams } from "next/navigation";
 import Loader from "@/ui/Loader";
-import { Toaster } from "react-hot-toast";
+import { Toaster, toast } from "react-hot-toast";
 import Image from "next/image";
 import formBg from '@/assets/formBg.png';
 import InputField from "./InputField";
@@ -19,14 +19,14 @@ export default function UpdatePlanPage() {
 
     const { data: member, isLoading: memberLoading, error: memberError } = useGetMemberByIdQuery(id);
 
-    const [updateMemberPlan, { isLoading, isError }] = useUpdateMemberPlanMutation();
+    const [updateMemberPlan, { isLoading }] = useUpdateMemberPlanMutation();
 
     const [newAmount, setNewAmount] = useState("");
     const [newPlanStartDate, setNewPlanStartDate] = useState("");
     const [newReceiverName, setNewReceiverName] = useState("");
     const [newUtr, setNewUtr] = useState("");
-    const [newPaymentMode, setNewPaymentMode] = useState("UPI");
-    const [newDuration, setNewDuration] = useState(0);
+    const [newPaymentMode, setNewPaymentMode] = useState("upi");
+    const [newDuration, setNewDuration] = useState(1);
 
     const handleSubmit = async (e: any) => {
         e.preventDefault();
@@ -42,9 +42,10 @@ export default function UpdatePlanPage() {
                 newDuration,
             }).unwrap();
 
+            toast.success("Plan renewed successfully!");
             router.push(`/dashboard/members`);
         } catch (error) {
-            console.error("Failed to update plan:", error);
+            toast.error("Failed to renew plan. Please try again.");
         }
     };
 
@@ -84,10 +85,10 @@ export default function UpdatePlanPage() {
                             type="select"
                             value={newPaymentMode}
                             onChange={(e) => setNewPaymentMode(e.target.value)}
-                            options={["UPI", "Cash"]}
+                            options={["upi", "cash"]}
                             required
                         />
-                        {newPaymentMode === "Cash" && (
+                        {newPaymentMode === "cash" && (
                             <InputField
                                 label="New Receiver Name"
                                 type="text"
@@ -97,7 +98,7 @@ export default function UpdatePlanPage() {
                                 required
                             />
                         )}
-                        {newPaymentMode === "UPI" && (
+                        {newPaymentMode === "upi" && (
                             <InputField
                                 label="New UTR"
                                 type="text"
@@ -124,7 +125,6 @@ export default function UpdatePlanPage() {
                             disabled={isLoading}
                         >
                             {isLoading ? <ColorRing height="20" width="20" visible={true} /> : "Renew"}
-
                         </button>
                     </div>
                 </div>

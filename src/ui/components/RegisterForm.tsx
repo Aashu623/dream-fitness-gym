@@ -7,8 +7,6 @@ import { z } from "zod";
 import { ColorRing } from 'react-loader-spinner'
 import Image from "next/image";
 import formBg from '@/assets/formBg.png';
-import { duration } from "html2canvas/dist/types/css/property-descriptors/duration";
-
 
 const memberSchema = z.object({
     serialNumber: z.number(),
@@ -162,10 +160,7 @@ function RegisterForm() {
                             name="phone"
                             type="tel"
                             value={formData.phone}
-                            onChange={(e) => {
-                                handleInputChange(e);
-                                setFormData((prev) => ({ ...prev, emergencyContact: e.target.value }));
-                            }}
+                            onChange={(e) => handleInputChange(e)}
                             placeholder="Enter your phone number"
                             required
                         />

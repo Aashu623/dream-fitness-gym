@@ -21,12 +21,6 @@ export default function Dashboard() {
                     <li className="hover:text-orange-300">
                         <a href="#">Members</a>
                     </li>
-                    <li className="hover:text-orange-300">
-                        <a href="#">Dummy Link 1</a>
-                    </li>
-                    <li className="hover:text-orange-300">
-                        <a href="#">Dummy Link 2</a>
-                    </li>
                 </ul>
                 <div className='flex flex-col gap-4 py-6 animate-pulse'>
                     <div className="p-4 bg-gray-500 text-white rounded-lg shadow-lg text-center">

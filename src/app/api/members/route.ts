@@ -1,4 +1,3 @@
-// src/app/api/members/route.ts
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import Member from "@/models/member";
@@ -9,12 +8,14 @@ export async function GET() {
     const members = await Member.find();
     return NextResponse.json(members);
   } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: message },
       { status: 500 }
     );
   }
 }
+
 export async function POST(request: Request) {
   try {
     await dbConnect();
@@ -26,8 +27,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: message },
       { status: 400 }
     );
   }

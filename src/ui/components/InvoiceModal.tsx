@@ -140,11 +140,9 @@ export default function InvoiceModal({ member, setShowModal }) {
             </div>
             <div className="text-center">{member?.duration} months</div>
             <div className="text-center">{member?.paymentMode}</div>
-            {member?.utr && <div className="text-center">{member?.utr}</div>}
-            {member?.receiverName && (
-              <div className="text-center">{member?.receiverName}</div>
-            )}
-
+            <div className="text-center">
+              {member?.paymentMode === 'upi' ? (member?.utr || '-') : (member?.receiverName || '-')}
+            </div>
             <div className="text-center">₹{member?.amount}</div>
           </div>
         </div>

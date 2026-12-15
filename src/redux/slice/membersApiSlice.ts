@@ -36,7 +36,7 @@ const membersApiSlice = createApi({
     }),
     updateMemberPlan: builder.mutation({
       query: ({ memberId, newAmount, newPlanStartDate, newReceiverName, newUtr, newPaymentMode,newDuration }) => ({
-        url: `${memberId}/update`,
+        url: `/${memberId}/update`,
         method: 'PUT',
         body: { newAmount, newPlanStartDate, newReceiverName, newUtr, newPaymentMode,newDuration },
       }),

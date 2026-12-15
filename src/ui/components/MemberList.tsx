@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useGetAllMembersQuery, useDeleteMemberMutation } from '@/redux/slice/membersApiSlice';
-import toast from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { HiPencilSquare } from "react-icons/hi2";
 import { GrUpgrade } from "react-icons/gr";
@@ -29,6 +29,8 @@ const MemberList = () => {
     const [filterValidUpto, setFilterValidUpto] = useState('');
 
     useEffect(() => {
+        if (!members) return;
+
         let filtered = members;
 
         if (searchQuery) {
@@ -56,7 +58,10 @@ const MemberList = () => {
         }
 
         if (filterValidUpto) {
-            filtered = filtered.filter(member => calculateValidUpto(member.DOJ, member.duration) === formatDate(filterValidUpto));
+            filtered = filtered.filter(member => {
+                const base = member.planStarted || member.DOJ;
+                return calculateValidUpto(base, member.duration) === formatDate(filterValidUpto);
+            });
         }
 
         setFilteredMembers(filtered);
@@ -65,7 +70,8 @@ const MemberList = () => {
     const [sortBy, setSortBy] = useState({ field: '', order: 'asc' });
     const [pin, setPin] = useState('');
     const correctPin = '191800';
-    const [showFilterOptionsModal, setShowFilterOptionsModal] = useState(false)
+    const [showFilterOptionsModal, setShowFilterOptionsModal] = useState(false);
+
     const handleSort = (field: string) => {
         const isAsc = sortBy.field === field && sortBy.order === 'asc';
         const order = isAsc ? 'desc' : 'asc';
@@ -113,21 +119,25 @@ const MemberList = () => {
         setShowModal(true);
     };
 
-    const calculateValidUpto = (DOJ: string | number | Date, duration: number) => {
-        const joiningDate = new Date(DOJ);
-        joiningDate.setMonth(joiningDate.getMonth() + duration);
-        return joiningDate.toLocaleDateString('en-GB');
+    const calculateValidUpto = (startDate: string | number | Date, duration: number) => {
+        if (!startDate) return '-';
+        const date = new Date(startDate);
+        date.setMonth(date.getMonth() + duration);
+        return date.toLocaleDateString('en-GB');
     };
 
     const formatDate = (date: string | number | Date) => {
+        if (!date) return '-';
         return new Date(date).toLocaleDateString('en-GB');
     };
 
-    const isExpiringSoon = (validUpto: string) => {
-        const validDate = new Date(validUpto);
+    const isExpiringSoon = (startDate: string | number | Date, duration: number) => {
+        if (!startDate) return false;
+        const validDate = new Date(startDate);
+        validDate.setMonth(validDate.getMonth() + duration);
         const today = new Date();
         const differenceInDays = Math.ceil((validDate.getTime() - today.getTime()) / (1000 * 3600 * 24));
-        return differenceInDays <= 5;
+        return differenceInDays <= 5 && differenceInDays >= 0;
     };
 
     const handleDownloadExcel = () => {
@@ -137,7 +147,7 @@ const MemberList = () => {
                 Email: member.email,
                 Phone: member.phone,
                 'Date of Joining': formatDate(member.DOJ),
-                'Valid Upto': calculateValidUpto(member.DOJ, member.duration),
+                'Valid Upto': calculateValidUpto(member.planStarted || member.DOJ, member.duration),
             }))
         );
         const workbook = XLSX.utils.book_new();
@@ -147,6 +157,7 @@ const MemberList = () => {
 
     return (
         <div className="py-8 px-4 bg-gradient-to-r from-black via-gray-800 to-orange-900 min-h-screen flex justify-center">
+            <Toaster position="bottom-center" />
             <div className=" flex flex-col mx-auto p-6 bg-gray-800 shadow-lg rounded-lg overflow-hidden gap-2">
                 <div className='relative w-full flex justify-between items-center bg-gray-800 py-4'>
                     <div className="border border-white rounded-md flex relative w-5/6 shadow-inner">
@@ -156,7 +167,7 @@ const MemberList = () => {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search by name"
-                            className="bg-transparent px-4 py-2 mx-8 w-full focus:outline-none placeholder:text-white"
+                            className="bg-transparent px-4 py-2 mx-8 w-full focus:outline-none placeholder:text-white text-white"
                         />
                         <IoMdOptions
                             className='absolute top-3 right-2 text-white cursor-pointer hover:text-orange-500 transition duration-200 ease-in-out'
@@ -229,75 +240,76 @@ const MemberList = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-900">
-                            {filteredMembers?.map((member, index) => (
-                                <tr
-                                    key={index}
-                                    className={`hover:bg-gray-900 text-white transition duration-200 ease-in-out cursor-pointer`}
-                                >
-                                    <td className="py-4 px-2 text-center">
-                                        {member.verified ? '✅' : '⚠️'}
-                                    </td>
-                                    <td className="py-4 px-2 text-center">
-                                        {member.serialNumber || index + 1}
-                                    </td>
-                                    <td className="py-4 px-2 text-center">{member.name}</td>
-                                    <td className="py-4 px-2 text-center">{member.email}</td>
-                                    <td className="py-4 px-2 text-center">{member.phone}</td>
-                                    <td className="py-4 px-2 text-center">
-                                        {formatDate(member.DOJ)}
-                                    </td>
-                                    <td className="py-4 px-2 text-center">
-                                        {member.planStarted ? formatDate(member.planStarted) : '-'}
-                                    </td>
-                                    <td className="py-4 px-2 text-center">
-                                        {calculateValidUpto(member.planStarted, member.duration)}
-                                    </td>
-                                    <td className="py-4 px-2 text-center">
-                                        <button
-                                            onClick={() => handlePreview(member)}
-                                            className="text-orange-500 underline hover:text-orange-600 focus:outline-none"
-                                            aria-label="View Invoice"
-                                        >
-                                            View
-                                        </button>
-                                    </td>
-                                    <td className="py-4 px-2 flex gap-2 justify-center sm:justify-start">
-                                        <button
-                                            onClick={() => router.push(`/member/${member._id}`)}
-                                            className="text-yellow-500 hover:text-yellow-600 focus:outline-none"
-                                            aria-label="Edit Member"
-                                        >
-                                            <HiPencilSquare size={20} />
-                                        </button>
-                                        <button
-                                            onClick={() => router.push(`/member/${member._id}/update`)}
-                                            className="text-green-500 hover:text-green-600 focus:outline-none"
-                                            aria-label="Upgrade Plan"
-                                        >
-                                            <GrUpgrade size={20} />
-                                        </button>
-                                        <button
-                                            onClick={() => handleDeleteClick(member)}
-                                            className="text-red-500 hover:text-red-600 focus:outline-none"
-                                            aria-label="Delete Member"
-                                        >
-                                            <MdOutlineDeleteForever size={20} />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                            {
-                                filteredMembers?.length === 0 && (
-                                    <tr>
-                                        <td
-                                            className="py-4 px-2 min-w-full text-center"
-                                            colSpan={10}
-                                        >
-                                            No members found
+                            {filteredMembers?.map((member) => {
+                                const expiring = isExpiringSoon(member.planStarted || member.DOJ, member.duration);
+                                return (
+                                    <tr
+                                        key={member._id}
+                                        className={`hover:bg-gray-900 text-white transition duration-200 ease-in-out cursor-pointer ${expiring ? 'bg-red-900/30' : ''}`}
+                                    >
+                                        <td className="py-4 px-2 text-center">
+                                            {member.verified ? '✅' : '⚠️'}
+                                        </td>
+                                        <td className="py-4 px-2 text-center">
+                                            {member.serialNumber || '-'}
+                                        </td>
+                                        <td className="py-4 px-2 text-center">{member.name}</td>
+                                        <td className="py-4 px-2 text-center">{member.email || '-'}</td>
+                                        <td className="py-4 px-2 text-center">{member.phone}</td>
+                                        <td className="py-4 px-2 text-center">
+                                            {formatDate(member.DOJ)}
+                                        </td>
+                                        <td className="py-4 px-2 text-center">
+                                            {member.planStarted ? formatDate(member.planStarted) : '-'}
+                                        </td>
+                                        <td className={`py-4 px-2 text-center ${expiring ? 'text-red-400 font-semibold' : ''}`}>
+                                            {calculateValidUpto(member.planStarted || member.DOJ, member.duration)}
+                                        </td>
+                                        <td className="py-4 px-2 text-center">
+                                            <button
+                                                onClick={() => handlePreview(member)}
+                                                className="text-orange-500 underline hover:text-orange-600 focus:outline-none"
+                                                aria-label="View Invoice"
+                                            >
+                                                View
+                                            </button>
+                                        </td>
+                                        <td className="py-4 px-2 flex gap-2 justify-center sm:justify-start">
+                                            <button
+                                                onClick={() => router.push(`/member/${member._id}`)}
+                                                className="text-yellow-500 hover:text-yellow-600 focus:outline-none"
+                                                aria-label="Edit Member"
+                                            >
+                                                <HiPencilSquare size={20} />
+                                            </button>
+                                            <button
+                                                onClick={() => router.push(`/member/${member._id}/update`)}
+                                                className="text-green-500 hover:text-green-600 focus:outline-none"
+                                                aria-label="Upgrade Plan"
+                                            >
+                                                <GrUpgrade size={20} />
+                                            </button>
+                                            <button
+                                                onClick={() => handleDeleteClick(member)}
+                                                className="text-red-500 hover:text-red-600 focus:outline-none"
+                                                aria-label="Delete Member"
+                                            >
+                                                <MdOutlineDeleteForever size={20} />
+                                            </button>
                                         </td>
                                     </tr>
-                                )
-                            }
+                                );
+                            })}
+                            {filteredMembers?.length === 0 && (
+                                <tr>
+                                    <td
+                                        className="py-4 px-2 min-w-full text-center text-white"
+                                        colSpan={10}
+                                    >
+                                        No members found
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -311,32 +323,32 @@ const MemberList = () => {
 
                 {/* Delete Confirmation Dialog */}
                 {showDeleteDialog && (
-                    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+                    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
                         <div className="bg-white p-6 rounded shadow-lg">
                             <h2 className="text-xl font-bold">Confirm Deletion</h2>
-                            <p>Are you sure you want to delete this member?</p>
+                            <p>Are you sure you want to delete <strong>{memberToDelete?.name}</strong>?</p>
                             <div className="flex gap-2 mt-4">
                                 <input
                                     type="password"
                                     value={pin}
                                     onChange={(e) => setPin(e.target.value)}
                                     placeholder="Enter PIN"
-                                    className="border rounded-md p-2 flex-1 focus:outline-orange-500 "
+                                    className="border rounded-md p-2 flex-1 focus:outline-orange-500"
                                 />
                             </div>
                             <div className='flex justify-end gap-2 mt-4'>
-                            <button
-                                onClick={() => setShowDeleteDialog(false)}
-                                className="border-2 border-orange-500 text-orange-500 bg-white p-2 rounded-md"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={confirmDeleteMember}
-                                className="bg-orange-500 text-white p-2 rounded-md"
-                            >
-                                Confirm
-                            </button>
+                                <button
+                                    onClick={() => { setShowDeleteDialog(false); setPin(''); }}
+                                    className="border-2 border-orange-500 text-orange-500 bg-white p-2 rounded-md"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={confirmDeleteMember}
+                                    className="bg-orange-500 text-white p-2 rounded-md"
+                                >
+                                    Confirm
+                                </button>
                             </div>
                         </div>
                     </div>

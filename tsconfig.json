@@ -31,8 +31,10 @@
     "next-env.d.ts",
     ".next/types/**/*.ts",
     "**/*.ts",
-    "**/*.tsx"
-, "src/app/layout.js", "src/api/membersApiSlice.js", "src/ui/components/InvoiceModal.tsx", "src/ui/components/UpdateForm.tsx"  ],
+    "**/*.tsx",
+    "**/*.js",
+    "**/*.jsx"
+  ],
   "exclude": [
     "node_modules"
   ]

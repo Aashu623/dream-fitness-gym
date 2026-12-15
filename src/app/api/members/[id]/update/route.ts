@@ -17,7 +17,7 @@ export async function PUT(
   const memberId = params.id;
 
   try {
-    await dbConnect(); // Ensure you're connecting to the database
+    await dbConnect();
 
     const member = await Member.findById(memberId);
 
@@ -28,12 +28,10 @@ export async function PUT(
       );
     }
 
-    // Initialize previousPlan if it does not exist
     if (!member.previousPlan) {
       member.previousPlan = [];
     }
 
-    // Push the previous plan details
     member.previousPlan.push({
       amount: member.amount,
       utr: member.utr,
@@ -42,7 +40,6 @@ export async function PUT(
       duration: member.duration,
     });
 
-    // Update current member details
     member.amount = newAmount;
     member.planStarted = newPlanStartDate;
     member.receiverName = newReceiverName;
@@ -55,9 +52,9 @@ export async function PUT(
 
     return NextResponse.json({ message: "Plan updated successfully" });
   } catch (error) {
-    console.error("Error saving member:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
-      { message: "Failed to update member's plan", error },
+      { message: "Failed to update member's plan", error: message },
       { status: 500 }
     );
   }

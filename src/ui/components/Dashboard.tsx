@@ -122,12 +122,6 @@ const Stats = () => {
           <Link href="/dashboard/members">
             <span className="hover:text-gray-300 cursor-pointer">Members</span>
           </Link>
-          <Link href="#">
-            <span className="hover:text-gray-300 cursor-pointer">Dummy Link 1</span>
-          </Link>
-          <Link href="#">
-            <span className="hover:text-gray-300 cursor-pointer">Dummy Link 2</span>
-          </Link>
         </nav>
         <div className='flex flex-col gap-4 py-6'>
           <div className="p-4 bg-orange-400 text-white rounded-lg shadow-lg text-center">

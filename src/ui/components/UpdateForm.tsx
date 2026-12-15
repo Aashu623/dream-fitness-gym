@@ -67,7 +67,7 @@ function MemberDetailsPage() {
     address: "",
     emergencyContact: "",
     duration: "",
-    paymentMode: "utr",
+    paymentMode: "upi",
     utr: "",
     receiverName: "",
     amount: "",
